@@ -8,6 +8,7 @@ import Mandala from "@/components/Mandala";
 import Reveal from "@/components/Reveal";
 import MotifBand from "@/components/MotifBand";
 import CrmShowcase from "@/components/CrmShowcase";
+import RubrikscubeShowcase from "@/components/RubrikscubeShowcase";
 import { CONTACT_EMAIL, divisions, getDivision, type DivisionSlug } from "@/lib/divisions";
 
 export default function DivisionPage({
@@ -20,7 +21,7 @@ export default function DivisionPage({
   const d = getDivision(slug);
   const i = divisions.indexOf(d);
   const next = divisions[(i + 1) % divisions.length];
-  const hasProduct = d.slug === "enterprise";
+  const hasProduct = d.slug === "enterprise" || d.slug === "education";
   // Section labels count up, since Enterprise has one extra section.
   const label = (n: number) => String(n).padStart(2, "0");
   const pillarsIndex = label(hasProduct ? 3 : 2);
@@ -95,7 +96,8 @@ export default function DivisionPage({
           </div>
         </section>
 
-        {hasProduct && <CrmShowcase index="02" />}
+        {d.slug === "enterprise" && <CrmShowcase index="02" />}
+        {d.slug === "education" && <RubrikscubeShowcase index="02" />}
 
         {/* Pillars */}
         <section className="border-t border-line bg-gradient-to-b from-sky/60 to-paper">
