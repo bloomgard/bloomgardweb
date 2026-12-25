@@ -18,6 +18,8 @@ uniform vec2 size;
 uniform vec3 pointer; // x, y and how present the pointer is, 0 to 1
 uniform float time;
 uniform float open;
+uniform float flow;  // how far the layers have travelled outward
+uniform float flare; // how far scrolling has opened the layers, 0 to 1
 uniform vec3 paper, ink, light;
 uniform highp sampler2D push;
 out vec4 color;
@@ -43,14 +45,17 @@ void main() {
   p -= pushed(gl_FragCoord.xy / size);
 
   float r = length(p), a = atan(p.y, p.x);
-  float turn = a + 0.34 * sin(r * 3.4 - time * 0.32) * smoothstep(0.0, 0.5, r) * (1.0 - smoothstep(0.55, 0.9, r));
-  float petal = 1.0 + 0.135 * cos(4.0 * turn) * smoothstep(0.0, 0.35, r);
+  float turn = a + (0.34 + 0.5 * flare) * sin(r * 3.4 - time * 0.32) * smoothstep(0.0, 0.5, r) * (1.0 - smoothstep(0.55, 0.9, r));
+  float reach = smoothstep(0.0, 0.35, r);
+  float petal = 1.0 + (0.135 + 0.1 * flare) * cos(4.0 * turn) * reach;
+  petal += 0.045 * flare * cos(8.0 * turn - r * 9.0) * reach;
   float f = r / petal / (0.76 * open);
+  f = mix(f, f * f * (1.6 - 0.6 * f), 0.6 * flare); // layers fan apart towards the heart
 
-  float rings = f * 25.0 - time * 0.22;
+  float rings = f * 25.0 - flow;
   float fold = 0.5 + 0.5 * sin(4.0 * turn + f * 7.5 - time * 0.45);
   fold = mix(0.45, fold, smoothstep(0.08, 0.3, r));
-  float weight = mix(0.1, 0.8, fold * fold) * mix(1.0, 0.75, f);
+  float weight = mix(0.1, 0.8 + 0.12 * flare, fold * fold) * mix(1.0, 0.75, f);
   // Lines are born at the heart and thin out to nothing at the rim.
   weight *= smoothstep(0.09, 0.16, r) * (1.0 - smoothstep(0.95, 1.0, f));
   float across = abs(fract(rings) - 0.5) * 2.0;
@@ -108,7 +113,7 @@ function start(canvas: HTMLCanvasElement) {
   }
 
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const uniforms = { size: at("size"), pointer: at("pointer"), time: at("time"), open: at("open") };
+  const uniforms = { size: at("size"), pointer: at("pointer"), time: at("time"), open: at("open"), flow: at("flow"), flare: at("flare") };
 
   // Each cell is a weight on a spring, tied to its neighbours: x, y pairs.
   const push = new Float32Array(GRID * GRID * 2);
@@ -120,6 +125,9 @@ function start(canvas: HTMLCanvasElement) {
   let last = 0;
   let owed = 0;
   let time = 0;
+  let flow = 0;
+  let flare = 0;
+  let stirred = 0;
   let visible = false;
 
   /** Runs `change` on every cell with its place in the drawing's own units. */
@@ -149,6 +157,9 @@ function start(canvas: HTMLCanvasElement) {
     pointer.x += (pointer.toX - pointer.x) * 0.16;
     pointer.y += (pointer.toY - pointer.y) * 0.16;
     pointer.here += ((pointer.inside ? 1 : 0) - pointer.here) * 0.08;
+    stirred *= 0.95;
+    flare += (stirred - flare) * 0.1;
+    flow += STEP * (0.22 + 5 * flare);
     time += STEP;
   };
 
@@ -159,6 +170,8 @@ function start(canvas: HTMLCanvasElement) {
     gl.uniform2f(uniforms.size, canvas.width, canvas.height);
     gl.uniform3f(uniforms.pointer, pointer.x, pointer.y, pointer.here);
     gl.uniform1f(uniforms.time, time);
+    gl.uniform1f(uniforms.flow, flow);
+    gl.uniform1f(uniforms.flare, flare);
     gl.uniform1f(uniforms.open, 0.35 + 0.65 * opening);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -179,6 +192,8 @@ function start(canvas: HTMLCanvasElement) {
       push.fill(0);
       speed.fill(0);
       pointer.here = 0;
+      flare = 0;
+      stirred = 0;
       draw();
       return;
     }
@@ -238,20 +253,12 @@ function start(canvas: HTMLCanvasElement) {
     pointer.inside = false;
   };
 
-  /** Scrolling sends a wave down the drawing. It sways as the page moves and springs back when it stops. */
+  /** Scrolling flares the layers open where they stand. They close again when it stops. */
   let scrolled = window.scrollY;
   const onScroll = () => {
-    const moved = window.scrollY - scrolled;
+    const moved = Math.abs(window.scrollY - scrolled);
     scrolled = window.scrollY;
-    if (!visible || still.matches) return;
-    // Capped low, so a fast flick sways the drawing without throwing it out of its frame.
-    const stir = Math.max(-1, Math.min(1, moved / 28));
-    const force = Math.abs(stir) * 0.0052;
-    const lag = stir * 0.0012;
-    eachCell((i, cx, cy) => {
-      speed[i] += Math.sin(cy * 4.5 + scrolled * 0.018) * force;
-      speed[i + 1] += Math.cos(cx * 3.5 + scrolled * 0.014) * force * 0.5 - lag;
-    });
+    if (visible && !still.matches) stirred = Math.min(1, stirred + moved / 160);
   };
 
   const resize = new ResizeObserver(() => {
@@ -294,7 +301,7 @@ function start(canvas: HTMLCanvasElement) {
   };
 }
 
-/** The mark in contour lines that bend like water under the pointer and sway as the page scrolls. Shows the plain mark without WebGL. */
+/** The mark in contour lines that bend like water under the pointer and flare open as the page scrolls. Shows the plain mark without WebGL. */
 export default function Bloom({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
