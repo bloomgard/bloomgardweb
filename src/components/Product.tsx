@@ -3,6 +3,7 @@ import Headline from "@/components/Headline";
 /** A product: what it does on the left, a picture of it at work on the right. */
 export function ProductSection({
   id,
+  status,
   subject,
   rest,
   body,
@@ -14,6 +15,8 @@ export function ProductSection({
   children,
 }: {
   id?: string;
+  /** Shown above the name, for a product that is not out yet. */
+  status?: string;
   subject: string;
   rest: string;
   body: string;
@@ -27,6 +30,7 @@ export function ProductSection({
   return (
     <section id={id} className="grid border-b lg:grid-cols-[2fr_3fr]">
       <div className="px-5 py-15 sm:px-10">
+        {status && <p className="mb-2 text-moss">{status}</p>}
         <Headline subject={subject}>{rest}</Headline>
         <p className="t-read mt-5 max-w-[60ch]">{body}</p>
         {features && (
@@ -38,7 +42,11 @@ export function ProductSection({
             ))}
           </ul>
         )}
-        <a href={href} target="_blank" rel="noopener noreferrer" className={`gh-btn mt-10 ${primary ? "" : "second"}`}>
+        <a
+          href={href}
+          {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+          className={`gh-btn mt-10 ${primary ? "" : "second"}`}
+        >
           {action}
         </a>
         {note && <p className="t-label mt-3 max-w-[60ch] text-moss">{note}</p>}

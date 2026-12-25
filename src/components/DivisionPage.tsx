@@ -3,8 +3,10 @@ import CrmShowcase from "@/components/CrmShowcase";
 import Headline from "@/components/Headline";
 import JsonLd from "@/components/JsonLd";
 import RubrikscubeShowcase from "@/components/RubrikscubeShowcase";
+import { UpcomingShowcase } from "@/components/Upcoming";
 import { MiniWall } from "@/components/Wall";
 import { CONTACT_EMAIL, divisions, getDivision, type DivisionSlug } from "@/lib/divisions";
+import { upcomingFor } from "@/lib/upcoming";
 
 export default function DivisionPage({
   slug,
@@ -16,6 +18,7 @@ export default function DivisionPage({
   const d = getDivision(slug);
   const i = divisions.indexOf(d);
   const next = divisions[(i + 1) % divisions.length];
+  const soon = upcomingFor(slug);
   const [plan, ...details] = d.body;
 
   return (
@@ -38,7 +41,19 @@ export default function DivisionPage({
               {i + 1} of {divisions.length}
             </dd>
             <dt className="text-moss">Products</dt>
-            <dd>{d.products ? d.products.map((p) => <span key={p} className="block">{p}</span>) : "None yet"}</dd>
+            <dd>
+              {d.products?.map((p) => (
+                <span key={p} className="block">
+                  {p}
+                </span>
+              ))}
+              {soon.map((p) => (
+                <a key={p.id} href={`#${p.id}`} className="block hover:underline">
+                  {p.name} <span className="text-moss">soon</span>
+                </a>
+              ))}
+              {!d.products && soon.length === 0 && "None yet"}
+            </dd>
             <dt className="text-moss">Building</dt>
             <dd>
               {d.pillars.map((p) => (
@@ -66,6 +81,7 @@ export default function DivisionPage({
 
       {d.slug === "enterprise" && <CrmShowcase />}
       {d.slug === "education" && <RubrikscubeShowcase />}
+      <UpcomingShowcase slug={d.slug} />
 
       {/* Pillars */}
       <section className="border-b">

@@ -4,6 +4,7 @@ import { CrmScreen } from "@/components/CrmShowcase";
 import Headline from "@/components/Headline";
 import JsonLd from "@/components/JsonLd";
 import { ProductSection } from "@/components/Product";
+import { UpcomingList } from "@/components/Upcoming";
 import { CRM_URL, divisions } from "@/lib/divisions";
 
 const principles = [
@@ -82,10 +83,9 @@ export default function Home() {
             <li key={d.slug} className="border-b last:border-b-0">
               <Link
                 href={`/${d.slug}`}
-                className="grid gap-x-10 gap-y-1 px-5 py-5 hover:bg-dew sm:px-10 md:grid-cols-[180px_1fr] md:items-baseline lg:grid-cols-[220px_1fr]"
+                className="block px-5 py-5 hover:bg-dew sm:px-10"
               >
                 <h3 className="t-title font-bold">{d.name}</h3>
-                <p className="t-read">{d.summary}</p>
               </Link>
             </li>
           ))}
@@ -103,6 +103,14 @@ export default function Home() {
       >
         <CrmScreen />
       </ProductSection>
+
+      {/* What's next */}
+      <section className="border-b">
+        <Headline subject="Coming soon" className="t-display px-5 pb-10 pt-15 sm:px-10">
+          Three products on the way
+        </Headline>
+        <UpcomingList />
+      </section>
 
       {/* How we build */}
       <section className="border-b">

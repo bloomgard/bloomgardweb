@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MumbaiClock from "@/components/MumbaiClock";
 import { BEC_URL, CONTACT_EMAIL, CRM_URL, DOCS_URL, RUBRIKSCUBE_URL, divisions } from "@/lib/divisions";
+import { upcoming } from "@/lib/upcoming";
 
 const products = [
   { href: CRM_URL, label: "Bloomgard CRM" },
@@ -37,6 +38,13 @@ export default function SiteFooter() {
                 <a href={p.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
                   {p.label}
                 </a>
+              </li>
+            ))}
+            {upcoming.map((p) => (
+              <li key={p.id}>
+                <Link href={`/${p.division}#${p.id}`} className={linkClass}>
+                  {p.name} (soon)
+                </Link>
               </li>
             ))}
           </ul>
