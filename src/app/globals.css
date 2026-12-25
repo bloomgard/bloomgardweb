@@ -285,25 +285,15 @@
     text-decoration-color: currentColor;
   }
 
-  /* The wall of panes. One light, which moves to the pane being pointed at. */
+  /* The wall of panes. One light, in the pane it is about. */
   .wall-light {
     width: 14px;
     height: 14px;
     border-radius: 50%;
     background: var(--palm);
     opacity: 0;
-    transition: opacity 120ms;
   }
-  .wall-pane[data-lit] .wall-light,
-  .wall-pane:is(a:hover, a:focus-visible) .wall-light {
+  .wall-pane[data-lit] .wall-light {
     opacity: 1;
-  }
-  .wall:has(a:hover, a:focus-visible) .wall-pane[data-lit]:not(:hover, :focus-visible) .wall-light {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .wall-light {
-      transition: none;
-    }
   }
 }

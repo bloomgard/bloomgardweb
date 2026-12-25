@@ -1,9 +1,9 @@
 import Link from "next/link";
+import Bloom from "@/components/Bloom";
 import { CrmScreen } from "@/components/CrmShowcase";
 import Headline from "@/components/Headline";
 import JsonLd from "@/components/JsonLd";
 import { ProductSection } from "@/components/Product";
-import { DivisionWall } from "@/components/Wall";
 import { CRM_URL, divisions } from "@/lib/divisions";
 
 const principles = [
@@ -62,7 +62,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <DivisionWall className="border-t lg:border-l lg:border-t-0" />
+        <Bloom className="aspect-square lg:aspect-auto" />
       </section>
 
       {/* Who we are */}
@@ -82,11 +82,10 @@ export default function Home() {
             <li key={d.slug} className="border-b last:border-b-0">
               <Link
                 href={`/${d.slug}`}
-                className="grid gap-x-10 gap-y-1 px-5 py-5 hover:bg-dew sm:px-10 md:grid-cols-[180px_1fr] md:items-baseline lg:grid-cols-[220px_1fr_200px]"
+                className="grid gap-x-10 gap-y-1 px-5 py-5 hover:bg-dew sm:px-10 md:grid-cols-[180px_1fr] md:items-baseline lg:grid-cols-[220px_1fr]"
               >
                 <h3 className="t-title font-bold">{d.name}</h3>
                 <p className="t-read">{d.summary}</p>
-                <p className="text-moss md:col-start-2 lg:col-start-auto">{d.products?.join(", ")}</p>
               </Link>
             </li>
           ))}
