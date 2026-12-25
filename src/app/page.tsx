@@ -68,8 +68,7 @@ export default function Home() {
       {/* Who we are */}
       <section id="about" className="border-b px-5 py-15 sm:px-10 sm:py-25">
         <Headline subject="One company, seven divisions" className="t-cover max-w-[15em]">
-          One aim: put AI to work in the systems people depend on every day, starting with the ones that keep
-          India running
+          One aim: keep India running
         </Headline>
       </section>
 
