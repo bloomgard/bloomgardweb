@@ -10,6 +10,7 @@ export type Division = {
   body: string[];
   pillars: { title: string; body: string }[];
   vision: { headline: string; headlineEm: string; body: string };
+  products?: string[];
 };
 
 export const CRM_URL = "https://cma.bloomgard.co";
@@ -23,6 +24,7 @@ export const divisions: Division[] = [
     slug: "enterprise",
     index: "01",
     name: "Enterprise",
+    products: ["Bloomgard CRM", "Bloomgard for eCommerce"],
     summary:
       "The AI operating layer for large companies. It starts with a CRM that's already live.",
     lede: "Your company runs on a thousand small tasks.",
@@ -179,6 +181,7 @@ export const divisions: Division[] = [
     slug: "education",
     index: "06",
     name: "Education",
+    products: ["Rubrikscube"],
     summary: "A patient personal tutor for every student, in the language they think in.",
     lede: "Every child deserves a great teacher.",
     ledeEm: "Every teacher deserves a tireless assistant.",

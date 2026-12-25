@@ -1,117 +1,309 @@
 @import "tailwindcss";
 
-:root {
-  /* White, kajal ink, royal blue, sindoor and marigold. */
-  --ivory: #fbfaf7;
-  --paper: #ffffff;
-  --ink: #15120e;
-  --ink-soft: #5a534a;
-  --ink-mute: #8c8478;
-  --line: #e6e3dc;
-  --sindoor: #ea5420;
-  --marigold: #e5a03a;
-  --neel: #18214a;
-  --neel-deep: #0e1430;
-  --blue: #2747d8;
-  --sky: #e8eeff;
+/* Bloomgard Glasshouse. Values come from the design system's tokens.json. */
 
-  --background: var(--ivory);
-  --foreground: var(--ink);
+@font-face {
+  font-family: "TeX Gyre Heros";
+  src: url("../fonts/TeXGyreHeros-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TeX Gyre Heros";
+  src: url("../fonts/TeXGyreHeros-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --snow: #ffffff;
+  --dew: #f6f6f6;
+  --mist: #e9e9e9;
+  --iron: #111111;
+  --on-iron: #ffffff;
+  --moss: #5e5e5e;
+  --bar: #e0e0e0;
+  --bar-strong: #858585;
+  --palm: #127a50;
+  --glass: #ffffffdb;
+  --focus: #127a50;
+  --shadow-menu: 0 0 0 1px #0000001a, 0 6px 20px #0000001f;
+
+  --control: 26px;
+  --row: 36px;
+  --toolbar: 46px;
+  --radius-small: 6px;
+  --radius-control: 8px;
+  --radius-menu: 11px;
+  --glass-blur: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --snow: #1a1a1a;
+    --dew: #121212;
+    --mist: #303030;
+    --iron: #f2f2f2;
+    --on-iron: #111111;
+    --moss: #a6a6a6;
+    --bar: #303030;
+    --bar-strong: #7a7a7a;
+    --palm: #4dbb88;
+    --glass: #1a1a1adb;
+    --focus: #4dbb88;
+    --shadow-menu: 0 0 0 1px #ffffff24, 0 6px 20px #00000099;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 34px;
+    --row: 44px;
+    --radius-control: 11px;
+    --radius-small: 9px;
+  }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-ivory: var(--ivory);
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-ink-mute: var(--ink-mute);
-  --color-line: var(--line);
-  --color-sindoor: var(--sindoor);
-  --color-marigold: var(--marigold);
-  --color-neel: var(--neel);
-  --color-neel-deep: var(--neel-deep);
-  --color-blue: var(--blue);
-  --color-sky: var(--sky);
-
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-instrument-serif);
-  --font-deva: var(--font-deva);
-
-  --animate-spin-slow: spin 120s linear infinite;
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-motif-drift: motif-drift 48s linear infinite;
+  --color-snow: var(--snow);
+  --color-dew: var(--dew);
+  --color-mist: var(--mist);
+  --color-iron: var(--iron);
+  --color-on-iron: var(--on-iron);
+  --color-moss: var(--moss);
+  --color-bar: var(--bar);
+  --color-palm: var(--palm);
+  --font-sans: "Helvetica Neue", Helvetica, "TeX Gyre Heros", Arial, sans-serif;
 }
 
-@keyframes motif-drift {
-  from { background-position: 0 center; }
-  to { background-position: 256px center; }
+@layer base {
+  html {
+    scroll-padding-top: var(--toolbar);
+  }
+  body {
+    background: var(--snow);
+    color: var(--iron);
+    font: 400 13px/20px var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Panes are divided by glazing bars, never by any other line. */
+  *, ::before, ::after {
+    border-color: var(--bar);
+  }
+  b, strong, th {
+    font-weight: 700;
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+  ::selection {
+    background: var(--iron);
+    color: var(--on-iron);
+  }
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
+@layer components {
+  /* Type. Hierarchy comes from weight and position first, and size last. */
+  .t-cover {
+    font-size: 40px;
+    line-height: 44px;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .t-display {
+    font-size: 32px;
+    line-height: 36px;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .t-title {
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: -0.032em;
+    text-wrap: balance;
+  }
+  .t-read {
+    font-size: 17px;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+  .t-label {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  @media (min-width: 640px) {
+    .t-cover {
+      font-size: 64px;
+      line-height: 62px;
+      letter-spacing: -0.05em;
+    }
+    .t-display {
+      font-size: 40px;
+      line-height: 44px;
+    }
+  }
 
-html {
-  scroll-behavior: smooth;
-}
+  .gh-dot {
+    display: inline-block;
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--palm);
+  }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
+  .gh-glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .gh-glass {
+      background: var(--snow);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
 
-::selection {
-  background: var(--sindoor);
-  color: var(--paper);
-}
+  .gh-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--control);
+    padding: 0 11px;
+    border-radius: var(--radius-control);
+    background: var(--iron);
+    color: var(--on-iron);
+    white-space: nowrap;
+  }
+  .gh-btn:active {
+    opacity: 0.7;
+  }
+  .gh-btn.second {
+    background: var(--mist);
+    color: var(--iron);
+  }
+  .gh-btn.quiet {
+    background: none;
+    color: var(--iron);
+  }
+  .gh-btn.quiet:hover {
+    background: var(--mist);
+  }
+  @media (pointer: coarse) {
+    .gh-btn::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+    }
+  }
 
-/* Fine paper grain, so the ivory reads as material rather than flat colour. */
-.grain::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.35;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+  .gh-nav {
+    display: grid;
+    gap: 1px;
+    padding: 0 10px;
+  }
+  .gh-nav a {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-small);
+  }
+  .gh-nav a:hover,
+  .gh-nav a[aria-current] {
+    background: var(--mist);
+  }
+  .gh-nav p {
+    padding: 14px 10px 4px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--moss);
+  }
+  @media (pointer: coarse) {
+    .gh-nav:not(.gh-nav-bar) a {
+      height: 44px;
+    }
+  }
 
-/* Jaali: a lattice screen pattern, used on dark surfaces. */
-.jaali {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1'%3E%3Cpath d='M28 0 56 28 28 56 0 28Z'/%3E%3Ccircle cx='28' cy='28' r='10'/%3E%3Cpath d='M28 18v20M18 28h20'/%3E%3C/g%3E%3C/svg%3E");
-}
+  .gh-nav-bar {
+    display: flex;
+    align-items: center;
+    padding: 0;
+  }
+  .gh-nav-bar a {
+    height: var(--control);
+    border-radius: var(--radius-control);
+    white-space: nowrap;
+  }
 
-.jaali-light {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%2315120e' stroke-opacity='.06' stroke-width='1'%3E%3Cpath d='M28 0 56 28 28 56 0 28Z'/%3E%3Ccircle cx='28' cy='28' r='10'/%3E%3C/g%3E%3C/svg%3E");
-}
+  .gh-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .gh-table th {
+    height: 28px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    text-align: left;
+    color: var(--moss);
+  }
+  .gh-table td {
+    height: var(--row);
+  }
+  .gh-table th,
+  .gh-table td {
+    padding: 0 16px 0 0;
+    border-bottom: 1px solid var(--bar);
+  }
+  .gh-table .n {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .gh-table :is(th, td):first-child {
+    padding-left: 20px;
+  }
+  .gh-table :is(th, td):last-child {
+    padding-right: 20px;
+  }
+  .gh-table tr[data-selected] td {
+    background: var(--mist);
+  }
 
-.eyebrow {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
+  .gh-link {
+    text-decoration: underline;
+    text-decoration-color: var(--bar-strong);
+    text-underline-offset: 3px;
+  }
+  .gh-link:hover {
+    text-decoration-color: currentColor;
+  }
 
-.display {
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 0.98;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+  /* The wall of panes. One light, which moves to the pane being pointed at. */
+  .wall-light {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--palm);
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  .wall-pane[data-lit] .wall-light,
+  .wall-pane:is(a:hover, a:focus-visible) .wall-light {
+    opacity: 1;
+  }
+  .wall:has(a:hover, a:focus-visible) .wall-pane[data-lit]:not(:hover, :focus-visible) .wall-light {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wall-light {
+      transition: none;
+    }
   }
 }

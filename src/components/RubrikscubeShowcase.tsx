@@ -1,5 +1,4 @@
-import { ArrowUpRight, Check } from "lucide-react";
-import Reveal from "@/components/Reveal";
+import { ProductSection } from "@/components/Product";
 import { RUBRIKSCUBE_URL } from "@/lib/divisions";
 
 const features = [
@@ -41,7 +40,7 @@ function CubeIllustration() {
 
   return (
     <svg
-      viewBox="0 0 420 300"
+      viewBox="20 8 384 264"
       className="h-auto w-full"
       role="img"
       aria-label="Three rubric grids stacked as layers of a cube, with one student's Thesis grade climbing from Developing to Exemplary"
@@ -54,7 +53,7 @@ function CubeIllustration() {
           y1={ORIGIN.y + dy}
           x2={ORIGIN.x + dx + last * SHIFT}
           y2={ORIGIN.y + dy - last * SHIFT}
-          stroke="#c9d3f5"
+          stroke="var(--bar-strong)"
           strokeDasharray="3 4"
         />
       ))}
@@ -74,19 +73,18 @@ function CubeIllustration() {
                   y={y}
                   width={CELL_W - 4}
                   height={CELL_H - 4}
-                  rx={4}
-                  fill={hit ? "#15120e" : front ? "#ffffff" : "none"}
-                  fillOpacity={hit && !front ? 0.85 : 1}
-                  stroke={hit ? "#15120e" : "#c9d3f5"}
-                  strokeOpacity={front || hit ? 1 : 0.7}
+                  fill={hit ? "var(--palm)" : front ? "var(--snow)" : "none"}
+                  fillOpacity={hit ? 0.16 : 1}
+                  stroke={hit ? "var(--iron)" : "var(--bar-strong)"}
+                  strokeOpacity={front || hit ? 1 : 0.5}
                 />
               );
             }),
           )}
           <text
-            x={ORIGIN.x + GRID_W + layer * SHIFT + 8}
-            y={ORIGIN.y + GRID_H - layer * SHIFT - 2}
-            className="fill-ink-soft font-mono text-[9px] uppercase tracking-[0.12em]"
+            x={ORIGIN.x + GRID_W + layer * SHIFT + 6}
+            y={ORIGIN.y + GRID_H - layer * SHIFT + 10}
+            className="fill-moss text-[10px]"
           >
             {LAYERS[layer]}
           </text>
@@ -97,13 +95,13 @@ function CubeIllustration() {
       <polyline
         points={centres.map((p) => `${p.x},${p.y}`).join(" ")}
         fill="none"
-        stroke="#ea5420"
-        strokeWidth={2.5}
+        stroke="var(--iron)"
+        strokeWidth={1.75}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       {centres.map((p, i) => (
-        <circle key={i} cx={p.x} cy={p.y} r={i === centres.length - 1 ? 5 : 3.5} fill="#ea5420" />
+        <circle key={i} cx={p.x} cy={p.y} r={3} fill="var(--iron)" />
       ))}
 
       {/* Axis labels */}
@@ -113,7 +111,7 @@ function CubeIllustration() {
           x={cellAt(0, col, 0).x + (CELL_W - 4) / 2}
           y={ORIGIN.y + GRID_H + 18}
           textAnchor="middle"
-          className="fill-ink-soft text-[10px]"
+          className="fill-iron text-[10px]"
         >
           {c}
         </text>
@@ -124,71 +122,41 @@ function CubeIllustration() {
           x={ORIGIN.x - 8}
           y={cellAt(0, 0, row).y + 17}
           textAnchor="end"
-          className="fill-ink-soft text-[10px]"
+          className="fill-iron text-[10px]"
         >
           {l}
         </text>
       ))}
-      <text x={ORIGIN.x} y={ORIGIN.y + GRID_H + 44} className="fill-ink-mute font-mono text-[9px] uppercase tracking-[0.12em]">
-        X criteria · Y levels · Z progress
+      <text x={ORIGIN.x} y={ORIGIN.y + GRID_H + 44} className="fill-moss text-[10px]">
+        X criteria, Y levels, Z progress
       </text>
     </svg>
   );
 }
 
-export default function RubrikscubeShowcase({ index }: { index: string }) {
+export default function RubrikscubeShowcase() {
   return (
-    <section className="border-t border-line">
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32 lg:px-10">
-        <div className="grid items-center gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="eyebrow text-ink-mute">({index}) Products</p>
-            <h2 className="display mt-6 text-5xl sm:text-6xl">
-              Rubriks<span className="italic text-sindoor">cube</span>
-            </h2>
-            <p className="display mt-3 text-2xl text-ink-soft sm:text-3xl">Grade in three dimensions.</p>
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-ink-soft">
-              A rubric is a flat grid of criteria and performance levels. Rubrikscube adds the axis it was missing,
-              progress, so every grade becomes a precise coordinate and a student&apos;s growth becomes a graph.
-            </p>
-            <ul className="mt-8 space-y-3">
-              {features.map((f) => (
-                <li key={f} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink text-paper">
-                    <Check className="h-3 w-3" />
-                  </span>
-                  <span>{f}</span>
-                </li>
-              ))}
-            </ul>
-            <a
-              href={RUBRIKSCUBE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group mt-10 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-paper transition-colors hover:bg-blue"
-            >
-              Try Rubrikscube
-              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
-          </div>
-
-          <Reveal className="lg:col-span-7">
-            <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-sky to-paper p-6 sm:p-8">
-              <div className="flex items-center justify-between">
-                <span className="eyebrow text-ink-soft">One student · Thesis</span>
-                <span className="eyebrow text-ink-mute">Illustration</span>
-              </div>
-              <div className="mt-4">
-                <CubeIllustration />
-              </div>
-              <div className="mt-2 flex items-center justify-between rounded-2xl bg-ink px-5 py-4 text-paper">
-                <span className="text-sm">Developing → Proficient → Exemplary</span>
-                <span className="eyebrow text-marigold">Growth you can trace</span>
-              </div>
-            </div>
-          </Reveal>
+    <ProductSection
+      subject="Rubrikscube"
+      rest="Grade in three dimensions"
+      body="A rubric is a flat grid of criteria and performance levels. Rubrikscube adds the axis it was missing, progress, so every grade becomes a precise coordinate and a student's growth becomes a graph."
+      features={features}
+      href={RUBRIKSCUBE_URL}
+      action="Try Rubrikscube"
+      primary
+    >
+      <figure className="w-full min-w-0 overflow-hidden rounded-[11px] border bg-snow">
+        <figcaption className="flex h-[46px] items-center justify-between gap-5 border-b px-5">
+          <b>One student, Thesis</b>
+          <span className="t-label text-moss">Illustration</span>
+        </figcaption>
+        <div className="px-5 py-5">
+          <CubeIllustration />
         </div>
-      </div>
-    </section>
+        <p className="border-t px-5 py-3.5">
+          <b>Growth you can trace.</b> <span className="text-moss">Developing, then Proficient, then Exemplary</span>
+        </p>
+      </figure>
+    </ProductSection>
   );
 }

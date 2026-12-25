@@ -1,96 +1,78 @@
-import Image from "next/image";
 import Link from "next/link";
-import { BEC_URL, CONTACT_EMAIL, CRM_URL, DOCS_URL, RUBRIKSCUBE_URL, divisions } from "@/lib/divisions";
 import MumbaiClock from "@/components/MumbaiClock";
+import { BEC_URL, CONTACT_EMAIL, CRM_URL, DOCS_URL, RUBRIKSCUBE_URL, divisions } from "@/lib/divisions";
+
+const products = [
+  { href: CRM_URL, label: "Bloomgard CRM" },
+  { href: BEC_URL, label: "Bloomgard for eCommerce" },
+  { href: RUBRIKSCUBE_URL, label: "Rubrikscube" },
+];
+
+const linkClass = "text-moss hover:text-iron pointer-coarse:inline-block pointer-coarse:py-2";
 
 export default function SiteFooter() {
   return (
-    <footer className="relative w-full overflow-hidden bg-neel-deep text-paper">
-      <div className="jaali absolute inset-0" aria-hidden="true" />
-      <div className="relative mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-10">
-        <div className="grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <p className="display text-5xl sm:text-6xl">
-              Built in Mumbai.
-              <br />
-              <span className="italic text-marigold">Made for the world.</span>
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-10 lg:col-span-6 lg:justify-items-end">
-            <div>
-              <p className="eyebrow mb-5 text-paper/45">Divisions</p>
-              <ul className="space-y-3 text-[0.95rem]">
-                {divisions.map((d) => (
-                  <li key={d.slug}>
-                    <Link href={`/${d.slug}`} className="text-paper/80 transition-colors hover:text-paper">
-                      {d.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="eyebrow mb-5 text-paper/45">Company</p>
-              <ul className="space-y-3 text-[0.95rem]">
-                <li>
-                  <a href={CRM_URL} target="_blank" rel="noopener noreferrer" className="text-paper/80 transition-colors hover:text-paper">
-                    Bloomgard CRM ↗
-                  </a>
-                </li>
-                <li>
-                  <a href={BEC_URL} target="_blank" rel="noopener noreferrer" className="text-paper/80 transition-colors hover:text-paper">
-                    Bloomgard for eCommerce ↗
-                  </a>
-                </li>
-                <li>
-                  <a href={RUBRIKSCUBE_URL} target="_blank" rel="noopener noreferrer" className="text-paper/80 transition-colors hover:text-paper">
-                    Rubrikscube ↗
-                  </a>
-                </li>
-                <li>
-                  <Link href="/#vision" className="text-paper/80 transition-colors hover:text-paper">
-                    Vision
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/careers" className="text-paper/80 transition-colors hover:text-paper">
-                    Careers
-                  </Link>
-                </li>
-                <li>
-                  <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className="text-paper/80 transition-colors hover:text-paper">
-                    Docs ↗
-                  </a>
-                </li>
-                <li>
-                  <a href={`mailto:${CONTACT_EMAIL}`} className="text-paper/80 transition-colors hover:text-paper">
-                    Contact
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
+    <footer className="bg-dew">
+      <div className="grid gap-10 px-5 py-10 sm:grid-cols-3 sm:px-10 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <p className="t-title sm:col-span-3 lg:col-span-1">
+          <b>Built in Mumbai.</b> <span className="text-moss">Made for the world</span>
+        </p>
+        <div>
+          <h2 className="font-bold">Divisions</h2>
+          <ul>
+            {divisions.map((d) => (
+              <li key={d.slug}>
+                <Link href={`/${d.slug}`} className={linkClass}>
+                  {d.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <div className="mt-20 flex flex-col gap-4 border-t border-paper/15 py-6 text-paper/50 sm:flex-row sm:items-center sm:justify-between">
-          <p className="eyebrow">© {new Date().getFullYear()} Bloomgard Group</p>
-          <p className="eyebrow flex flex-wrap gap-x-5 gap-y-1">
-            <span>Mumbai</span>
-            <span>19.0760° N, 72.8777° E</span>
-            <MumbaiClock />
-          </p>
+        <div>
+          <h2 className="font-bold">Products</h2>
+          <ul>
+            {products.map((p) => (
+              <li key={p.href}>
+                <a href={p.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  {p.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <div className="pointer-events-none mt-4 pb-10 select-none" aria-hidden="true">
-          <Image
-            src="/wordmark.png"
-            alt=""
-            width={896}
-            height={171}
-            className="h-auto w-full opacity-[0.08] invert"
-          />
+        <div>
+          <h2 className="font-bold">Company</h2>
+          <ul>
+            <li>
+              <Link href="/#vision" className={linkClass}>
+                Vision
+              </Link>
+            </li>
+            <li>
+              <Link href="/careers" className={linkClass}>
+                Careers
+              </Link>
+            </li>
+            <li>
+              <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                Docs
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
+                Contact
+              </a>
+            </li>
+          </ul>
         </div>
+      </div>
+      <div className="t-label flex flex-wrap justify-between gap-x-10 gap-y-1 border-t px-5 py-3.5 text-moss sm:px-10">
+        <p>© {new Date().getFullYear()} Bloomgard Group</p>
+        <p className="flex flex-wrap gap-x-5">
+          <span>19.0760° N, 72.8777° E</span>
+          <MumbaiClock />
+        </p>
       </div>
     </footer>
   );

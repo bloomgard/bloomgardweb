@@ -4,19 +4,61 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
-import DivisionGlyph from "@/components/DivisionGlyph";
 import { CONTACT_EMAIL, DOCS_URL, divisions } from "@/lib/divisions";
 
-const linkClass = "rounded-full px-3.5 py-1.5 text-[0.84rem] transition-colors";
-const idle = "text-ink-soft hover:text-ink hover:bg-ink/5";
-const current = "bg-ink text-paper";
+/** The wordmark at the top of a page, and the icon once the page has scrolled. */
+function Logo({ scrolled, onClick }: { scrolled: boolean; onClick?: () => void }) {
+  const fade = "transition-opacity duration-[120ms] motion-reduce:transition-none dark:invert";
 
-export default function SiteHeader() {
+  return (
+    <Link href="/" onClick={onClick} aria-label="Bloomgard home" className="relative flex shrink-0 items-center">
+      <Image
+        src="/wordmark.png"
+        alt=""
+        width={896}
+        height={171}
+        priority
+        className={`h-6 w-auto ${fade} ${scrolled ? "opacity-0" : ""}`}
+      />
+      <Image
+        src="/icon-light.png"
+        alt=""
+        width={512}
+        height={512}
+        priority
+        className={`absolute left-0 size-7 brightness-0 ${fade} ${scrolled ? "" : "opacity-0"}`}
+      />
+    </Link>
+  );
+}
+
+function NavLinks({ bar = false, onNavigate }: { bar?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const link = (href: string, label: string) => (
+    <Link key={href} href={href} onClick={onNavigate} aria-current={pathname === href ? "page" : undefined}>
+      {label}
+    </Link>
+  );
+
+  return (
+    <nav className={bar ? "gh-nav gh-nav-bar" : "gh-nav"} aria-label="Main">
+      {link("/", "Home")}
+      {link("/#about", "About us")}
+      {link("/#vision", "Vision")}
+      {link("/careers", "Careers")}
+      <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
+        Docs
+      </a>
+      {bar ? <span className="mx-2 h-5 border-l" aria-hidden="true" /> : <p>Divisions</p>}
+      {divisions.map((d) => link(`/${d.slug}`, d.name))}
+    </nav>
+  );
+}
+
+/** The glass bar above the work: logo, every page, then Contact. Narrow screens get a menu. */
+export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const onDivision = divisions.some((d) => pathname === `/${d.slug}`);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -28,153 +70,39 @@ export default function SiteHeader() {
   const close = () => setOpen(false);
 
   return (
-    <header
-      className={`sticky top-0 z-50 w-full transition-colors duration-300 ${
-        scrolled || open
-          ? "bg-ivory/85 backdrop-blur-xl border-b border-line"
-          : "bg-transparent border-b border-transparent"
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-10">
-        <Link href="/" aria-label="Bloomgard home" className="shrink-0 justify-self-start">
-          <Image src="/wordmark.png" alt="Bloomgard" width={896} height={171} priority className="h-7 w-auto sm:h-8" />
-        </Link>
-
-        <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">
-          <Link href="/#about" className={`${linkClass} ${idle}`}>
-            About us
-          </Link>
-
-          <div className="group relative">
-            <Link
-              href="/#divisions"
-              className={`${linkClass} inline-flex items-center gap-1 ${onDivision ? current : idle}`}
-              aria-haspopup="true"
-            >
-              Divisions
-              <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
-            </Link>
-            <div className="invisible absolute left-1/2 top-full w-[34rem] -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-              <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-paper p-2 shadow-[0_1px_2px_rgba(21,18,14,0.06),0_16px_40px_-12px_rgba(21,18,14,0.2)]">
-                {divisions.map((d) => {
-                  const active = pathname === `/${d.slug}`;
-                  return (
-                    <Link
-                      key={d.slug}
-                      href={`/${d.slug}`}
-                      className={`group/item flex items-start gap-3 rounded-xl p-3 transition-colors ${
-                        active ? "bg-sky" : "hover:bg-sky/70"
-                      }`}
-                    >
-                      <DivisionGlyph
-                        slug={d.slug}
-                        className="mt-0.5 h-8 w-8 shrink-0 text-ink/70 transition-colors group-hover/item:text-blue"
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-[0.9rem] font-medium text-ink">{d.name}</span>
-                        <span className="mt-0.5 block text-[0.78rem] leading-snug text-ink-soft">{d.summary}</span>
-                      </span>
-                    </Link>
-                  );
-                })}
-                <Link
-                  href="/#divisions"
-                  className="flex items-center justify-between rounded-xl bg-ink p-3 text-paper transition-colors hover:bg-blue"
-                >
-                  <span className="text-[0.9rem] font-medium">All divisions</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <Link href="/#vision" className={`${linkClass} ${idle}`}>
-            Vision
-          </Link>
-          <Link href="/careers" className={`${linkClass} ${pathname === "/careers" ? current : idle}`}>
-            Careers
-          </Link>
-          <a
-            href={DOCS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${linkClass} ${idle} inline-flex items-center gap-1`}
-          >
-            Docs
-            <ArrowUpRight className="h-3 w-3" />
-          </a>
-        </nav>
-
-        <a
-          href={`mailto:${CONTACT_EMAIL}`}
-          className="hidden justify-self-end rounded-full bg-ink px-5 py-2 text-[0.84rem] font-medium text-paper transition-colors hover:bg-sindoor md:inline-flex"
+    <div className="sticky top-0 z-50" onKeyDown={(e) => e.key === "Escape" && close()}>
+      <header className="gh-glass flex h-[46px] items-center gap-2 border-b px-5">
+        <Logo scrolled={scrolled} onClick={close} />
+        {/* Beside the wordmark at the top of a page, and in the centre of the screen once it scrolls. */}
+        <div
+          className={`absolute hidden transition-[left,translate] duration-[120ms] ease-out motion-reduce:transition-none lg:block ${
+            scrolled ? "left-1/2 -translate-x-1/2" : "left-[166px] translate-x-0"
+          }`}
         >
+          <NavLinks bar />
+        </div>
+        <a href={`mailto:${CONTACT_EMAIL}`} className="gh-btn second ml-auto">
           Contact
         </a>
-
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="-mr-2 p-2 text-ink md:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="site-menu"
+          className="gh-btn quiet -mr-2.5 lg:hidden"
         >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {open ? "Close" : "Menu"}
         </button>
-      </div>
+      </header>
 
       {open && (
-        <div className="max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-line px-4 pb-8 pt-2 md:hidden">
-          <ul className="divide-y divide-line">
-            <li>
-              <Link href="/#about" onClick={close} className="block py-4 display text-3xl">
-                About us
-              </Link>
-            </li>
-            <li className="py-4">
-              <Link href="/#divisions" onClick={close} className="display text-3xl">
-                Divisions
-              </Link>
-              <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
-                {divisions.map((d) => (
-                  <li key={d.slug}>
-                    <Link href={`/${d.slug}`} onClick={close} className="flex items-center gap-2 py-1 text-ink-soft">
-                      <DivisionGlyph slug={d.slug} className="h-5 w-5 text-ink/60" />
-                      {d.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </li>
-            <li>
-              <Link href="/#vision" onClick={close} className="block py-4 display text-3xl">
-                Vision
-              </Link>
-            </li>
-            <li>
-              <Link href="/careers" onClick={close} className="block py-4 display text-3xl">
-                Careers
-              </Link>
-            </li>
-            <li>
-              <a
-                href={DOCS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between py-4 display text-3xl"
-              >
-                Docs <ArrowUpRight className="h-5 w-5 text-ink-mute" />
-              </a>
-            </li>
-          </ul>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            className="mt-6 flex items-center justify-center rounded-full bg-ink px-5 py-3 text-sm font-medium text-paper"
-          >
-            Contact
-          </a>
+        <div
+          id="site-menu"
+          className="gh-glass absolute right-2.5 top-[52px] max-h-[calc(100svh-62px)] w-60 overflow-y-auto rounded-[11px] py-[5px] shadow-[var(--shadow-menu)] lg:hidden"
+        >
+          <NavLinks onNavigate={close} />
         </div>
       )}
-    </header>
+    </div>
   );
 }
